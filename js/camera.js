@@ -3,14 +3,15 @@ const layer = document.createElement("canvas"),
   home = $("home"),
   box = $("box");
 function scenery() {
-  layer.width = 3700;
-  layer.height = 2560;
+  // Um pixel do cenário corresponde a uma unidade da física.
+  // Reservar espaço para as bermas e o enquadramento das curvas exteriores.
+  layer.width = Math.ceil(Math.max(...road.map(p => p.x)) + 480);
+  layer.height = Math.ceil(Math.max(...road.map(p => p.y)) + 360);
   let g = layer.getContext("2d");
-  g.scale(2, 2);
-  rect(g, tracks[opt.track][3], 0, 0, 1850, 1280);
-  for (let i = 0; i < 650; i++) {
-    let x = (i * 419) % 1850,
-      y = (i * i * 13) % 1279;
+  rect(g, tracks[opt.track][3], 0, 0, layer.width, layer.height);
+  for (let i = 0; i < 1800; i++) {
+    let x = (i * 419) % layer.width,
+      y = (i * i * 13) % layer.height;
     if (opt.track % 4 === 0) {
       rect(g, "#141e35", x, y, 65, 46);
       rect(g, "#344058", x - 5, y - 7, 65, 46);
@@ -123,7 +124,7 @@ function draw() {
       (2 * w) / z,
       (2 * h) / z,
     );
-    g.drawImage(layer, 0, 0, 1850, 1280);
+    g.drawImage(layer, 0, 0);
     for (let o of marks)
       circle(g, o.x, o.y, o.oil ? 21 : 11, o.oil ? "#11132b" : "#ddd8");
     for (let o of items)
