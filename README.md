@@ -1,2 +1,50 @@
-# turbo-rush-2d
-Corridas 2D em Maputo para até quatro jogadores locais com ecrã dividido e comandos DualShock 4.
+# Turbo Rush 2D
+
+Corridas locais para 1 a 4 jogadores no mesmo computador. Escolhe entre seis carros, cinco pistas e quatro modos. O campeonato segue da pista escolhida até à quinta. No treino, sai pela pausa.
+
+[Jogar no GitHub Pages](https://hersonbilajr.github.io/turbo-rush-2d/)
+
+![Grelha](docs/screenshots/lobby.jpg)
+![Quatro câmaras](docs/screenshots/race.jpg)
+
+## Começar no Windows
+
+Extrai o ZIP inteiro e abre index.html no Chrome ou Edge. A pasta assets contém a música. Para usar o VS Code, abre a pasta do projecto e selecciona Open with Live Server em index.html, caso tenhas a extensão instalada. Não precisas de Node.js. Se o navegador restringir os comandos no ficheiro local, usa localhost ou a versão HTTPS.
+
+## DualShock 4
+
+Liga os comandos via USB ou Bluetooth antes da partida. Na página, prime X em cada um para entrar. Usa esquerda e direita para escolher carro, cima e baixo para a cor. Confirma com X em cada comando. O primeiro piloto inicia com Options. Para misturar teclado e comandos, adiciona os teclados depois do primeiro comando.
+
+| Acção | Comando |
+|---|---|
+| Acelerar, travar ou recuar | R2, L2 |
+| Virar | Analógico esquerdo ou direccional |
+| Nitro e drift | X e quadrado |
+| Item e reposição | Círculo e triângulo |
+| Zoom ou pista na grelha | L1 e R1 |
+| Pausa | Options |
+
+Na grelha, quadrado abre a garagem, triângulo configura a corrida, Share abre opções, L3 mostra controlos e R3 mostra recordes. Círculo sai. Nos menus usa cima e baixo para escolher o campo, esquerda e direita para alterar, X para activar e círculo para voltar. No nome, quadrado apaga e X adiciona uma letra. Se um comando se desligar, prime X num comando livre pela ordem indicada.
+
+O jogo usa o mapeamento standard da Gamepad API. Outros comandos com este mapeamento também podem funcionar. A vibração depende do navegador e do dispositivo. Se o som ficar bloqueado, clica na página.
+
+## Teclado
+
+Selecciona Adicionar teclado por cada participante. As teclas podem ser alteradas em Controlos.
+
+| Teclado | Acelerar, travar, esquerda, direita | Nitro | Drift | Item | Repor |
+|---|---|---|---|---|---|
+| 1 | W S A D | Shift esquerdo | Espaço | E | Q |
+| 2 | ↑ ↓ ← → | Enter | Ctrl direito | / | . |
+| 3 | I K J L | U | O | P | Y |
+| 4 | Num 8 5 4 6 | Num 0 | Num 1 | Num 2 | Num 3 |
+
+Esc pausa, R pede reinício, M silencia e F alterna ecrã inteiro. Alguns teclados limitam o número de teclas simultâneas.
+
+## Desenvolvimento
+
+HTML5, CSS e JavaScript sem dependências de execução. Em js, game gere física a 120 passos por segundo, adversários e classificação. tracks e camera desenham os circuitos e vistas em Canvas. gamepadManager gere teclado e comandos. menu guarda opções e recordes locais. main controla áudio e animação. Publicação estática a partir da raiz de main.
+
+Testes em Chromium com comandos simulados de índices distintos, desconexão e regresso noutro índice. A IA completou os cinco circuitos. Faltam ensaios com quatro comandos físicos, vibração e medição no Ryzen 5 7430U.
+
+Autor · Herson Bila
