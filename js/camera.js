@@ -326,7 +326,8 @@ function car(g, c) {
     }
   }
   g.save();
-  g.translate(3, 4);
+  const lift = c.lift || 0;
+  g.translate(3 + lift * 0.025, 4 + lift * 0.035);
   g.fillStyle = "#080e1a99";
   g.beginPath();
   g.roundRect(-28, -w, 58, w * 2, 7);
@@ -334,11 +335,21 @@ function car(g, c) {
   g.restore();
   for (let x of [-21, 12])
     for (let y of [-18, 11]) {
+      g.save();
+      g.translate(x + 6, y + 3.5);
+      if (x > 0) g.rotate((c.steering || 0) * 0.42);
+      g.translate(-x - 6, -y - 3.5);
       rect(g, "#101321", x, y, 12, 7);
       rect(g, "#363c47", x + 1, y + 1, 10, 1);
+      g.restore();
     }
   g.save();
-  g.scale(1, w / 15);
+  // As rodas mantêm o contacto com o solo enquanto a carroçaria inclina.
+  const pitch = c.pitch || 0,
+    roll = c.roll || 0;
+  g.translate(-pitch * 0.065, -roll * 0.06);
+  g.scale(1 + lift * 0.0008, ((1 + lift * 0.0008) * w) / 15);
+  g.transform(1, roll * 0.0006, pitch * 0.0006, 1, 0, 0);
   let hull =
     m === 5
       ? "M-26 -8L-17 -8L-12 -15H6L12 -6L27 -4V4L12 6L6 15H-12L-17 8H-26Z"
@@ -380,7 +391,12 @@ function car(g, c) {
     shape("#0b1221", "M17 9L25 6L22 12L17 12Z");
     shape("#fffcd8", "M19 11L25 7L23 11Z");
     rect(g, "#530c1c", -27, 4, 4, 8);
-    rect(g, "#ff3757", -27, 5, 2, 6);
+    if (c.braking) {
+      g.shadowColor = "#ff2516";
+      g.shadowBlur = 9;
+    }
+    rect(g, c.braking ? "#fff4ab" : "#ff3757", -27, 5, c.braking ? 3 : 2, 6);
+    g.shadowBlur = 0;
     rect(g, paint, 4, 13, 4, 4);
     if (m !== 5) rect(g, "#111a27aa", 18, 4, 5, 1.4);
     g.restore();

@@ -51,7 +51,79 @@ function near(c) {
   }
   return [k, Math.sqrt(best)];
 }
+// Ajustes de condução para todos os pilotos, incluindo a IA.
+const pace = 0.72;
+// Frequência natural (Hz), razão de amortecimento e curso útil (mm).
+// Ordem dos modelos definida em models.
+const setups = [
+  [1.95, 0.64, 82],
+  [1.55, 0.56, 105],
+  [2.35, 0.71, 65],
+  [1.65, 0.72, 136],
+  [1.32, 0.55, 150],
+  [3.1, 0.78, 48],
+];
+function resetSuspension(c) {
+  c.wheels = Array.from({ length: 4 }, () => ({ height: 0, speed: 0 }));
+  c.roll = c.pitch = c.lift = c.steering = c.lastSpeed = 0;
+  c.traction = 1;
+  c.braking = false;
+}
+// Modelo simplificado de um quarto de carro em cada roda. O deslocamento
+// vertical da carroçaria é medido em mm, a partir do equilíbrio estático.
+function suspension(c, j, dt, yaw) {
+  const [hz, damping, travel] = setups[c.model],
+    omega = 2 * Math.PI * hz;
+  const acceleration = clamp((c.v - c.lastSpeed) / dt / 350, -1, 1);
+  c.lastSpeed = c.v;
+  const lateral = clamp((yaw * c.v) / 590, -1, 1);
+  const tangent = angle(j),
+    p = at(j);
+  const offset =
+    (c.y - p.y) * Math.cos(tangent) - (c.x - p.x) * Math.sin(tangent);
+  const relative = c.a - tangent;
+  let roll = 0,
+    pitch = 0,
+    lift = 0,
+    unload = 0;
+  for (let i = 0; i < 4; i++) {
+    const wheel = c.wheels[i],
+      axle = i < 2 ? -1 : 1,
+      side = i % 2 ? 1 : -1;
+    const edge = Math.abs(
+      offset + axle * 16 * Math.sin(relative) + side * 14 * Math.cos(relative),
+    );
+    const x = c.x + axle * 16 * Math.cos(c.a) - side * 14 * Math.sin(c.a);
+    const y = c.y + axle * 16 * Math.sin(c.a) + side * 14 * Math.cos(c.a);
+    // O relevo depende da posição da roda, logo não oscila com o carro parado.
+    const roughness = clamp((edge - 82) / 7, 0, 1);
+    const ground =
+      roughness * (23 + 10 * Math.sin(0.18 * x) + 9 * Math.sin(0.22 * y));
+    const target =
+      ground + travel * (0.31 * acceleration * axle + 0.43 * lateral * side);
+    const force =
+      omega * omega * (target - wheel.height) -
+      2 * damping * omega * wheel.speed;
+    wheel.speed += force * dt;
+    wheel.height += wheel.speed * dt;
+    if (Math.abs(wheel.height - ground) > travel) {
+      wheel.height = ground + Math.sign(wheel.height - ground) * travel;
+      wheel.speed = 0;
+    }
+    lift += wheel.height;
+    roll += wheel.height * side;
+    pitch += wheel.height * axle;
+    unload +=
+      roughness * 0.09 + Math.min(0.16, (Math.abs(force) / 9800) * 0.35);
+  }
+  c.roll = roll / 4;
+  c.pitch = pitch / 4;
+  c.lift = lift / 4;
+  c.traction = clamp(1 - unload / 4 - Math.abs(c.roll) * 0.0015, 0.72, 1);
+}
+
 function place(c, j, offset = 0) {
+  resetSuspension(c);
   c.a = angle(j);
   c.x = at(j).x - Math.sin(c.a) * offset;
   c.y = at(j).y + Math.cos(c.a) * offset;
@@ -142,11 +214,11 @@ function ai(c, j) {
     c.a;
   err = Math.atan2(Math.sin(err), Math.cos(err));
   let limit =
-    [285, 365, 455][opt.level] /
+    (pace * [285, 365, 455][opt.level]) /
     (1 + Math.abs(err) * 1.5 + Math.abs(Math.sin(angle(j + 9) - a)) * 0.42);
   return [
     +(c.v < limit),
-    +(c.v > limit + 25),
+    +(c.v > limit + 18),
     clamp(err * 2.9, -1, 1),
     Math.abs(err) < 0.09 && opt.level > 0,
     false,
@@ -177,7 +249,7 @@ function tick(dt) {
       c.best = Math.min(time, c.best);
       c.last = clock;
       if (!c.bot) {
-        let key = opt.track + "-" + opt.kind;
+        let key = opt.track + "-" + opt.kind + "-v4";
         records[key] = Math.min(records[key] || Infinity, time);
         save();
         tone(1050, 0.18);
@@ -239,23 +311,32 @@ function tick(dt) {
     c.fire = (nitro && c.nitro > 0 && gas > 0) || c.boost > 0;
     c.nitro = clamp(c.nitro + dt * (c.fire ? -34 : nitro ? 0 : 13), 0, 100);
     c.v +=
-      (gas * (acc + (c.fire ? 230 : 0)) -
-        brake * (c.v > 0 ? stop : 170) -
+      (gas * 0.62 * c.traction * (acc + (c.fire ? 230 : 0)) -
+        brake * c.traction * (c.v > 0 ? stop * 0.82 : 105) -
         c.v * (0.22 + (drift ? 0.8 : 0) + (d > 86 ? 2 : 0))) *
       dt;
     if (!gas && !brake)
       c.v = Math.sign(c.v) * Math.max(0, Math.abs(c.v) - dt * 65);
     c.v = clamp(
       c.v,
-      -145,
-      Math.max(top + (c.fire ? extra : 0), c.v - 420 * dt),
+      -145 * pace,
+      Math.max(pace * (top + (c.fire ? extra : 0)), c.v - 420 * dt),
     );
+    c.braking = (brake > 0 && c.v > 0) || drift;
+    c.steering += (turn - c.steering) * Math.min(1, dt * (c.bot ? 22 : 13));
+    const beforeHeading = c.heading;
     c.a +=
       dt *
       (c.spin > 0
         ? 7
-        : turn * steer * clamp(c.v / 135, -1, 1) * (drift ? 1.29 : 1));
-    c.heading += (c.a - c.heading) * Math.min(1, dt * (drift ? 3 : grip));
+        : c.steering *
+          steer *
+          0.78 *
+          clamp(c.v / 110, -1, 1) *
+          (drift ? 1.29 : 1));
+    c.heading +=
+      (c.a - c.heading) * Math.min(1, dt * c.traction * (drift ? 3 : grip));
+    suspension(c, j, dt, (c.heading - beforeHeading) / dt);
     c.x += dt * c.v * Math.cos(c.heading);
     c.y += dt * c.v * Math.sin(c.heading);
     if (d > 105) {

@@ -7,6 +7,14 @@ Corridas locais para 1 a 4 jogadores no mesmo computador. Escolhe entre seis car
 ![Grelha](docs/screenshots/lobby.jpg)
 ![Quatro câmaras](docs/screenshots/race.jpg)
 
+## Condução na versão 4
+
+A velocidade máxima foi reduzida em 28% para pessoas e adversários virtuais. O acelerador responde de forma mais gradual e a direcção suaviza mudanças bruscas. Os tempos anteriores continuam visíveis e ficam separados dos novos recordes.
+
+Cada roda tem uma mola e um amortecedor simulados. Ao travar, a frente baixa. Nas curvas, a carroçaria inclina-se para fora. As bermas afectam a aderência. A suspensão da pickup tem mais curso que a do Fórmula. É um modelo simplificado para a vista superior.
+
+Para repetir os testes de física, executa `node tests/physics.cjs` na raiz do projecto. Só os testes precisam de Node.js.
+
 ## Circuitos
 
 Os percursos são fictícios e inspirados em paisagens de Moçambique. Na grelha, L1 e R1 percorrem a lista em ambos os sentidos.

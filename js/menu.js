@@ -193,6 +193,7 @@ function panel(name, i = 0) {
             tracks[k.split("-")[0]][0] +
             " · " +
             kinds[k.split("-")[1]] +
+            (k.endsWith("-v4") ? "" : " (anterior)") +
             " · " +
             v.toFixed(3) +
             " s</p>",
