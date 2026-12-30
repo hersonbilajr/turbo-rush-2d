@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-MZ">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Turbo Rush 2D • Maputo</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <body>
+    <canvas id="race" hidden></canvas>
+    <main id="home">
+      <header>
+        <strong><i>///</i> TURBO <em>RUSH</em> <small>2D</small></strong>
+        <div>
+          <span id="status"></span>
+          <button onclick="panel('Opções')" aria-label="Configurações">
+            ⚙
+          </button>
+          <button onclick="full()" aria-label="Ecrã inteiro">⛶</button>
+        </div>
+      </header>
+      <section id="hero">
+        <canvas width="1440" height="340" id="art"></canvas>
+        <article>
+          <b id="tag"></b>
+          <h1 id="title"></h1>
+          <div id="tracks"></div>
+        </article>
+        <canvas id="route" width="380" height="260"></canvas>
+      </section>
+      <nav>
+        <h2>Grelha de partida</h2>
+        <span id="count"></span
+        ><button onclick="panel('Corrida')">Configurar corrida</button>
+      </nav>
+      <section id="grid"></section>
+      <footer>
+        <div>
+          <button onclick="panel('Controlos')">Controlos</button>
+          <button onclick="panel('Recordes')">Recordes</button>
+          <button onclick="panel('Créditos')">Créditos</button>
+        </div>
+        <button class="go" id="start" onclick="startRace()">
+          Iniciar corrida　➜
+        </button>
+      </footer>
+      <p id="hint"></p>
+    </main>
+    <dialog id="box"></dialog>
+    <script src="js/tracks.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/gamepadManager.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
