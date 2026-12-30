@@ -1,11 +1,28 @@
 # Turbo Rush 2D
 
-Corridas locais para 1 a 4 jogadores no mesmo computador. Escolhe entre seis carros, cinco pistas e quatro modos. O campeonato segue da pista escolhida até à quinta. No treino, sai pela pausa.
+Corridas locais para 1 a 4 jogadores no mesmo computador. Escolhe entre seis carros, dez pistas e quatro modos. O campeonato segue da pista escolhida até à décima. No treino, sai pela pausa.
 
 [Jogar no GitHub Pages](https://hersonbilajr.github.io/turbo-rush-2d/)
 
 ![Grelha](docs/screenshots/lobby.jpg)
 ![Quatro câmaras](docs/screenshots/race.jpg)
+
+## Circuitos
+
+Os percursos são fictícios e inspirados em paisagens de Moçambique. Na grelha, L1 e R1 percorrem a lista em ambos os sentidos.
+
+| Nº | Pista | Cenário |
+|---|---|---|
+| 01 | Circuito de Maputo | Prédios e palmeiras |
+| 02 | Costa do Sol | Praia com guarda-sóis |
+| 03 | Deserto | Areia e rochas |
+| 04 | Floresta | Árvores densas |
+| 05 | Cidade Neon | Edifícios e luzes cor-de-rosa |
+| 06 | Ilhas de Bazaruto | Ilhéus e águas turquesa |
+| 07 | Serra da Gorongosa | Encostas rochosas e vegetação |
+| 08 | Porto da Beira | Cais e contentores |
+| 09 | Dunas de Bilene | Areia e canais |
+| 10 | Noite em Pemba | Faróis e bermas iluminadas |
 
 ## Começar no Windows
 
@@ -45,6 +62,6 @@ Esc pausa, R pede reinício, M silencia e F alterna ecrã inteiro. Alguns teclad
 
 HTML5, CSS e JavaScript sem dependências de execução. Em js, game gere física a 120 passos por segundo, adversários e classificação. tracks e camera desenham os circuitos e vistas em Canvas. gamepadManager gere teclado e comandos. menu guarda opções e recordes locais. main controla áudio e animação. Publicação estática a partir da raiz de main.
 
-Testes em Chromium com comandos simulados de índices distintos, desconexão e regresso noutro índice. A IA completou os cinco circuitos. Faltam ensaios com quatro comandos físicos, vibração e medição no Ryzen 5 7430U.
+Testes em Chromium com comandos simulados de índices distintos, desconexão e regresso noutro índice. A IA completou os dez circuitos. Faltam ensaios com quatro comandos físicos, vibração e medição no Ryzen 5 7430U.
 
 Autor · Herson Bila

@@ -154,7 +154,9 @@ function poll() {
       panel("Recordes");
       continue;
     }
-    if (press(4) || press(5)) opt.track = (opt.track + (press(4) ? 4 : 1)) % 5;
+    if (press(4) || press(5))
+      opt.track =
+        (opt.track + (press(4) ? tracks.length - 1 : 1)) % tracks.length;
     if (press(0)) d.ready = !d.ready;
     if (press(14) || press(15)) {
       d.model = (d.model + (press(14) ? 5 : 1)) % 6;

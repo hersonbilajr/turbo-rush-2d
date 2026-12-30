@@ -66,14 +66,14 @@ function render() {
   $("title").textContent = tracks[t][0];
   $("tag").textContent =
     kinds[opt.kind] +
-    "   /   Pista 0" +
-    (t + 1) +
+    "   /   Pista " +
+    String(t + 1).padStart(2, "0") +
     "   /   " +
     (opt.kind === 3 ? "Livre" : opt.laps + " volta(s)");
   $("tracks").innerHTML = tracks
     .map(
       (_, j) =>
-        `<button class="${j === t ? "on" : ""}" onclick="opt.track=${j};render()">0${j + 1}</button>`,
+        `<button class="${j === t ? "on" : ""}" onclick="opt.track=${j};render()" title="${tracks[j][0]}">${String(j + 1).padStart(2, "0")}</button>`,
     )
     .join("");
   $("count").textContent = drivers.length + " / 4 pilotos";
@@ -132,7 +132,7 @@ function panel(name, i = 0) {
       select("Itens", "power", yes) +
       select("Colisões", "collide", yes) +
       select("Dois jogadores", "split", ["Vertical", "Horizontal"]) +
-      "<p>Treino e contra-relógio dispensam adversários virtuais e itens. O campeonato começa na pista escolhida e termina na quinta.</p>";
+      "<p>Treino e contra-relógio dispensam adversários virtuais e itens. O campeonato começa na pista escolhida e termina na última.</p>";
   if (name === "Opções")
     body =
       select("Qualidade", "quality", ["Baixa", "Média", "Alta"]) +
@@ -190,9 +190,9 @@ function panel(name, i = 0) {
         .map(
           ([k, v]) =>
             "<p>" +
-            tracks[k[0]][0] +
+            tracks[k.split("-")[0]][0] +
             " · " +
-            kinds[k[2]] +
+            kinds[k.split("-")[1]] +
             " · " +
             v.toFixed(3) +
             " s</p>",
@@ -256,7 +256,7 @@ function finish() {
     "<h2>Classificação</h2><table><tr><th>Piloto</th><th>Total (s)</th><th>Volta</th><th>km/h</th><th>Pts</th></tr>" +
     table +
     "</table>" +
-    (opt.kind === 1 && opt.track < 4
+    (opt.kind === 1 && opt.track < tracks.length - 1
       ? btn("Próxima corrida", "opt.track++;startRace(true)")
       : btn("Repetir", "startRace()")) +
     btn("Grelha e pistas", "lobby()");

@@ -277,3 +277,26 @@ table {
     letter-spacing: -1px;
   }
 }
+#tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#tracks button {
+  margin: 0;
+  font: 700 13px Arial;
+}
+@media (max-width: 560px) {
+  #tracks {
+    width: 214px;
+  }
+  #hero {
+    height: 252px;
+  }
+  #title {
+    margin: 10px 0 14px;
+  }
+  #tag {
+    letter-spacing: 1px;
+  }
+}
